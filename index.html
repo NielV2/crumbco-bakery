@@ -1,0 +1,406 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5b3828">
+<title>Crumb & Co. | Bakery Management</title>
+
+<link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+<div id="auth-root" class="auth-screen"></div>
+<div class="app hidden">
+
+  <!-- =====================================================
+       SECTION 12: SIDEBAR BRAND AND NAVIGATION
+       Change the labels here if you want different page names.
+       ===================================================== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 14c-2-3 0-6 3-6 0-3 3-5 5-3 3-2 6 1 5 4 3 1 3 5 1 7"/>
+          <path d="M5 14h14l-1 5H6l-1-5Z"/>
+          <path d="M9 14v-2m4 2v-3m3 3v-2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Crumb & Co.</div>
+        <div class="brand-sub">BAKERY MANAGEMENT</div>
+      </div>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <nav class="nav" aria-label="Main navigation">
+      <button class="active" data-page="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>
+        Dashboard
+      </button>
+      <button data-page="sales">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 3h13l3 3v15H4z"/><path d="M8 3v6h8V3M8 14h8M8 18h5"/></svg>
+        Sales
+      </button>
+      <button data-page="products">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16l-1 14H5L4 7Z"/><path d="M8 7a4 4 0 0 1 8 0M9 12v4m6-4v4"/></svg>
+        Products
+      </button>
+      <button data-page="inventory">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4M12 11v5"/></svg>
+        Inventory
+      </button>
+      <button data-page="reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10m8 10V4m8 16v-7"/><path d="M2 20h20"/></svg>
+        Reports
+      </button>
+      <button data-page="user-approvals" id="user-approvals-nav" class="hidden">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>
+        User Approvals
+      </button>
+      <button data-page="backup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15V3m-5 5 5-5 5 5"/><path d="M5 13v7h14v-7"/></svg>
+        Backup & Restore
+      </button>
+    </nav>
+
+    <div class="side-note">
+      Self-hosted bakery management<br>
+      Records stay on your server.
+      <div class="storage-indicator">
+        <span class="status-dot"></span>
+        Server database connected
+      </div>
+      <p class="sidebar-reminder">Remember to download backups regularly.</p>
+    </div>
+  </aside>
+
+  <!-- =====================================================
+       SECTION 13: MAIN CONTENT HEADER
+       ===================================================== -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">BAKERY OVERVIEW</div>
+        <h1 id="page-title">Dashboard</h1>
+        <p class="subtitle" id="page-subtitle">Your bakery, at a glance.</p>
+      </div>
+      <div class="actions">
+        <span id="current-user-label" class="subtitle"></span>
+        <button class="btn" id="sign-out">Sign out</button>
+        <button class="btn primary" id="header-sale">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          New Sale
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================
+         SECTION 14: DASHBOARD PAGE
+         Statistics, quick actions, recent sales, low stock.
+         =================================================== -->
+    <section id="page-dashboard" class="page">
+
+      <!-- Dashboard statistics cards -->
+      <div class="stats">
+        <article class="card">
+          <div class="card-top">
+            <span class="card-label">Today's Sales</span>
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 6H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg>
+            </span>
+          </div>
+          <div class="card-value" id="stat-today">₱0.00</div>
+          <div class="card-note">Revenue from today's transactions</div>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="card-label">Transactions</span>
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h11l3 3v15H5z"/><path d="M8 10h8m-8 4h8m-8 4h5"/></svg>
+            </span>
+          </div>
+          <div class="card-value" id="stat-transactions">0</div>
+          <div class="card-note">Sales recorded today</div>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="card-label">Products</span>
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M8 8a4 4 0 0 1 8 0"/></svg>
+            </span>
+          </div>
+          <div class="card-value" id="stat-products">0</div>
+          <div class="card-note">Products in your catalog</div>
+        </article>
+
+        <article class="card">
+          <div class="card-top">
+            <span class="card-label">Low Stock</span>
+            <span class="card-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg>
+            </span>
+          </div>
+          <div class="card-value" id="stat-low">0</div>
+          <div class="card-note">Products with 5 or fewer items</div>
+        </article>
+      </div>
+
+      <!-- Four functional dashboard quick actions -->
+      <div class="section-heading">
+        <div>
+          <h2>Quick Actions</h2>
+          <p>Shortcuts to your most-used bakery tasks.</p>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <!-- QUICK ACTION 1: Opens the Record a Sale form -->
+        <button class="quick-action" id="quick-new-sale" type="button">
+          <span class="quick-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 3h13l3 3v15H4z"/><path d="M8 3v6h8V3M8 14h8m-4-4v8"/></svg>
+          </span>
+          <span class="quick-text">
+            <span class="quick-title">New Sale</span>
+            <span class="quick-desc">Record a customer purchase</span>
+          </span>
+          <span class="quick-arrow">›</span>
+        </button>
+
+        <!-- QUICK ACTION 2: Opens the Add Product form -->
+        <button class="quick-action" id="quick-add-product" type="button">
+          <span class="quick-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M8 8a4 4 0 0 1 8 0M12 12v5m-2.5-2.5h5"/></svg>
+          </span>
+          <span class="quick-text">
+            <span class="quick-title">Add Product</span>
+            <span class="quick-desc">Register a bakery product</span>
+          </span>
+          <span class="quick-arrow">›</span>
+        </button>
+
+        <!-- QUICK ACTION 3: Opens the Inventory page -->
+        <button class="quick-action" id="quick-view-inventory" type="button">
+          <span class="quick-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/></svg>
+          </span>
+          <span class="quick-text">
+            <span class="quick-title">View Inventory</span>
+            <span class="quick-desc">Check available stock levels</span>
+          </span>
+          <span class="quick-arrow">›</span>
+        </button>
+
+        <!-- QUICK ACTION 4: Opens the Reports page -->
+        <button class="quick-action" id="quick-view-reports" type="button">
+          <span class="quick-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10m8 10V4m8 16v-7"/><path d="M2 20h20"/></svg>
+          </span>
+          <span class="quick-text">
+            <span class="quick-title">View Reports</span>
+            <span class="quick-desc">Review sales and revenue</span>
+          </span>
+          <span class="quick-arrow">›</span>
+        </button>
+      </div>
+
+      <!-- Dashboard sales and inventory panels -->
+      <div class="grid">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Recent Sales</h2>
+              <p>Your latest recorded transactions</p>
+            </div>
+            <button class="btn small" data-goto="sales">View all</button>
+          </div>
+          <div id="dashboard-sales"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Inventory Summary</h2>
+              <p>Products that need attention</p>
+            </div>
+            <button class="btn small" data-goto="inventory">View stock</button>
+          </div>
+          <div id="dashboard-stock"></div>
+        </section>
+      </div>
+
+      <div class="notice">
+        Your records are stored in the bakery server database. Download backups regularly and protect the server that hosts your data.
+      </div>
+    </section>
+
+    <!-- ===================================================
+         SECTION 15: PRODUCT MANAGEMENT PAGE
+         The Add/Edit Product form is created in JavaScript.
+         =================================================== -->
+    <section id="page-products" class="page hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Product Management</h2>
+            <p>Add and manage your bakery's products and prices.</p>
+          </div>
+          <button class="btn primary" id="add-product">＋ Add Product</button>
+        </div>
+        <div class="toolbar">
+          <input id="product-search" placeholder="Search products..." aria-label="Search products">
+          <select id="product-filter" aria-label="Filter product stock">
+            <option value="all">All stock levels</option>
+            <option value="low">Low stock (5 or fewer)</option>
+            <option value="out">Out of stock</option>
+          </select>
+        </div>
+        <div id="products-table"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         SECTION 16: INVENTORY PAGE
+         Shows product stock and stock status.
+         =================================================== -->
+    <section id="page-inventory" class="page hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Inventory</h2>
+            <p>Current stock based on the quantities you enter and sell.</p>
+          </div>
+          <button class="btn primary" id="inventory-add">＋ Add Product</button>
+        </div>
+        <div class="toolbar">
+          <input id="inventory-search" placeholder="Search inventory..." aria-label="Search inventory">
+        </div>
+        <div id="inventory-table"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         SECTION 17: SALES HISTORY PAGE
+         Sales are stored only when the user confirms a sale.
+         =================================================== -->
+    <section id="page-sales" class="page hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Sales History</h2>
+            <p>Only transactions you actually record will appear here.</p>
+          </div>
+          <button class="btn primary" id="sales-new">＋ Record Sale</button>
+        </div>
+        <div class="toolbar">
+          <input id="sales-search" placeholder="Search receipt or product..." aria-label="Search sales">
+          <input type="date" id="sales-date" aria-label="Filter sales by date">
+        </div>
+        <div id="sales-table"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         SECTION 18: REPORTS PAGE
+         Revenue is calculated from saved sales.
+         =================================================== -->
+    <section id="page-reports" class="page hidden">
+      <div class="stats">
+        <article class="card">
+          <div class="card-top"><span class="card-label">Today's Revenue</span><span class="card-icon">₱</span></div>
+          <div class="card-value" id="report-today">₱0.00</div>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="card-label">This Month</span><span class="card-icon">▦</span></div>
+          <div class="card-value" id="report-month">₱0.00</div>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="card-label">All-time Revenue</span><span class="card-icon">↗</span></div>
+          <div class="card-value" id="report-all">₱0.00</div>
+        </article>
+        <article class="card">
+          <div class="card-top"><span class="card-label">Units Sold</span><span class="card-icon">▤</span></div>
+          <div class="card-value" id="report-units">0</div>
+        </article>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Sales Report</h2>
+            <p>Calculated from your saved transactions.</p>
+          </div>
+          <div class="actions">
+            <button class="btn" id="print-report">Print Report</button>
+            <button class="btn" id="export-report">Export CSV</button>
+          </div>
+        </div>
+        <div class="toolbar report-controls" role="group" aria-label="Sales chart time period">
+          <button class="btn small active" data-report-range="day">Day</button>
+          <button class="btn small" data-report-range="week">Week</button>
+          <button class="btn small" data-report-range="month">Month</button>
+          <button class="btn small" data-report-range="year">Year</button>
+        </div>
+        <h3 id="report-chart-title">Revenue by hour · Today</h3>
+        <div id="report-chart" class="chart-wrap"></div>
+        <div id="report-table"></div>
+      </div>
+    </section>
+
+    <section id="page-user-approvals" class="page hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Account Registration Requests</h2>
+            <p>Approve or reject staff and admin accounts before they can log in.</p>
+          </div>
+        </div>
+        <div id="pending-users"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         SECTION 19: BACKUP AND RESTORE PAGE
+         Exports/imports server records as JSON.
+         =================================================== -->
+    <section id="page-backup" class="page hidden">
+      <div class="panel">
+        <h2>Backup & Restore</h2>
+        <p class="subtitle backup-intro">Protect your products and transaction history by keeping a backup file.</p>
+
+        <div class="notice">
+          Products and sales are stored in the self-hosted server database. Keep backups in a secure location and restrict access to the server's data folder. Previous browser-only records can be imported here.
+        </div>
+
+        <div class="actions backup-actions">
+          <button class="btn primary" id="backup-download">⇩ Download Backup</button>
+          <button class="btn" id="backup-choose">⇧ Restore Backup</button>
+          <button class="btn" id="legacy-import">Import previous browser data</button>
+          <input type="file" id="backup-file" accept=".json,application/json" class="hidden">
+        </div>
+
+        <div class="notice">
+          Restoring a backup replaces the current products and sales with the contents of the selected backup. Download a backup of your current records first if you want to keep them.
+        </div>
+
+        <h3>Storage status</h3>
+        <p id="storage-status" class="subtitle">Checking server database…</p>
+      </div>
+    </section>
+
+    <footer class="footer">Crumb & Co. · Self-hosted Bakery Sales Monitoring System</footer>
+  </main>
+</div>
+
+<!-- SECTION 20: MODAL AND TOAST CONTAINERS -->
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+
+<script src="/app.js" defer></script>
+</body>
+</html>
